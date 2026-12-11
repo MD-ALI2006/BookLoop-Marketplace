@@ -157,6 +157,48 @@ describe('Saved books, profiles, similar, photos, views', () => {
     assert.match(tooMany.body.error.fields.images, /up to 4/);
   });
 
+  it('reorders photos with `order`, including a new photo as the cover', async (t) => {
+    if (!dbAvailable) return t.skip('no database');
+    const current = (await request(app).get(`/api/books/${book._id}`).expect(200)).body.book.images;
+    const ids = current.map((i) => i.publicId);
+
+    // Every kept and new photo must appear exactly once; nothing is uploaded otherwise.
+    await seller
+      .put(`/api/books/${book._id}/photos`)
+      .field('keep', JSON.stringify(ids))
+      .field('order', JSON.stringify(ids))
+      .attach('images', PNG, { filename: 'x.png', contentType: 'image/png' })
+      .expect(400);
+    await seller
+      .put(`/api/books/${book._id}/photos`)
+      .field('keep', JSON.stringify(ids))
+      .field('order', JSON.stringify([ids[0], ids[0]]))
+      .expect(400);
+    const after400 = (await request(app).get(`/api/books/${book._id}`).expect(200)).body.book.images;
+    assert.deepEqual(after400.map((i) => i.publicId), ids);
+
+    const res = await seller
+      .put(`/api/books/${book._id}/photos`)
+      .field('keep', JSON.stringify(ids))
+      .field('order', JSON.stringify(['new:0', ids[1], ids[0]]))
+      .attach('images', PNG, { filename: 'cover.png', contentType: 'image/png' })
+      .expect(200);
+    const order = res.body.book.images.map((i) => i.publicId);
+    assert.equal(order.length, 3);
+    assert.ok(!ids.includes(order[0]), 'the new photo is the cover');
+    assert.deepEqual(order.slice(1), [ids[1], ids[0]]);
+  });
+
+  it('rejects an offer above the asking price', async (t) => {
+    if (!dbAvailable) return t.skip('no database');
+    const target = (await request(app).get(`/api/books/${other._id}`).expect(200)).body.book;
+    const res = await buyer
+      .post('/api/requests')
+      .send({ bookId: other._id, offerPrice: target.price + 1 })
+      .expect(400);
+    assert.match(res.body.error.fields.offerPrice, /more than the asking price/);
+  });
+
   it('reports pending requests for the header badge', async (t) => {
     if (!dbAvailable) return t.skip('no database');
     await buyer.post('/api/requests').send({ bookId: other._id }).expect(201);

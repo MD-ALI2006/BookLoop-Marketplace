@@ -814,6 +814,32 @@
   cursor: pointer;
 }
 
+.picker__moves {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.picker__move {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(23 33 28 / 0.75);
+  color: #fff;
+  cursor: pointer;
+}
+
+.picker__remove:focus-visible,
+.picker__move:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
 .picker__first {
   position: absolute;
   left: 6px;

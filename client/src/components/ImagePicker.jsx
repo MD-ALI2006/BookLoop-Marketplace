@@ -36,6 +36,15 @@ export function ImagePicker({ items, onChange, error, onError }) {
     onChange(items.filter((_, i) => i !== index));
   }
 
+  /** Swap a photo with its neighbour; moving to position 1 makes it the cover. */
+  function move(index, delta) {
+    const target = index + delta;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  }
+
   return (
     <div>
       <div className="picker">
@@ -43,6 +52,36 @@ export function ImagePicker({ items, onChange, error, onError }) {
           <div key={item.key} className="picker__slot">
             <img src={item.url} alt={`Photo ${i + 1}`} />
             {i === 0 && <span className="picker__first">Cover</span>}
+            {items.length > 1 && (
+              <div className="picker__moves">
+                {i > 0 && (
+                  <button
+                    type="button"
+                    className="picker__move"
+                    onClick={() => move(i, -1)}
+                    aria-label={i === 1 ? `Make photo ${i + 1} the cover` : `Move photo ${i + 1} earlier`}
+                    title={i === 1 ? 'Make cover' : 'Move earlier'}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M9 2L4 7l5 5" stroke="currentColor" strokeWidth="2" fill="none" />
+                    </svg>
+                  </button>
+                )}
+                {i < items.length - 1 && (
+                  <button
+                    type="button"
+                    className="picker__move"
+                    onClick={() => move(i, 1)}
+                    aria-label={`Move photo ${i + 1} later`}
+                    title="Move later"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M5 2l5 5-5 5" stroke="currentColor" strokeWidth="2" fill="none" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            )}
             <button type="button" className="picker__remove" onClick={() => remove(i)} aria-label={`Remove photo ${i + 1}`}>
               <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true">
                 <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" />

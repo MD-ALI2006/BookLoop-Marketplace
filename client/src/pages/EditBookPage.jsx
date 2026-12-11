@@ -89,6 +89,9 @@ export default function EditBookPage() {
       const form = new FormData();
       form.append('keep', JSON.stringify(items.filter((i) => i.existing).map((i) => i.existing.publicId)));
       items.filter((i) => i.file).forEach((i) => form.append('images', i.file));
+      // Full order, so a newly added photo can also be moved in front of existing ones.
+      let n = 0;
+      form.append('order', JSON.stringify(items.map((i) => (i.existing ? i.existing.publicId : `new:${n++}`))));
       await booksApi.replacePhotos(book._id, form);
     }
 

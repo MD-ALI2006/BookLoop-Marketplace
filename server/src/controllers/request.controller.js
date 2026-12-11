@@ -25,10 +25,17 @@ function withContact(request, counterpartKey) {
 export async function createRequest(req, res) {
   const { bookId, message, offerPrice } = req.body;
 
-  const book = await Book.findById(bookId).select('title seller status');
+  const book = await Book.findById(bookId).select('title seller status price');
   if (!book) throw ApiError.notFound('This listing does not exist or was removed');
   if (book.seller.equals(req.user._id)) throw ApiError.badRequest('You cannot request your own book');
   if (book.status !== 'available') throw ApiError.conflict('This book is no longer available');
+  // An offer is a request to pay less. Anything above the asking price is almost always a typo,
+  // and it would be recorded as the price paid once the sale completes.
+  if (offerPrice !== undefined && offerPrice > book.price) {
+    throw ApiError.badRequest('Some fields need attention', {
+      fields: { offerPrice: `Your offer can’t be more than the asking price of ₹${book.price}` },
+    });
+  }
 
   try {
     const request = await BuyRequest.create({

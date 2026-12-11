@@ -6,6 +6,7 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { connectDB, disconnectDB } from '../src/config/db.js';
 import { Book } from '../src/models/Book.js';
+import { BuyRequest } from '../src/models/BuyRequest.js';
 import { User } from '../src/models/User.js';
 import { deleteImages } from '../src/services/image.service.js';
 
@@ -30,6 +31,9 @@ after(async () => {
   if (!dbAvailable) return;
   const books = await Book.find().lean();
   await deleteImages(books.flatMap((b) => b.images));
+  // Purchase covers outlive their listing on purpose, so they are cleaned up separately.
+  const sales = await BuyRequest.find({ 'purchase.image': { $exists: true } }).lean();
+  await deleteImages(sales.map((s) => s.purchase.image));
   await mongoose.connection.dropDatabase();
   await disconnectDB();
 });
@@ -214,6 +218,9 @@ describe('Contact details, purchases and the cart', () => {
     assert.equal(purchases.body.items.length, 1);
     assert.equal(purchases.body.items[0].book, null);
     assert.equal(purchases.body.items[0].purchase.title, 'Book One');
+    // The cover in the purchase history must still load after the listing's photos are deleted.
+    const cover = purchases.body.items[0].purchase.image;
+    if (cover?.provider === 'local') await request(app).get(cover.url).expect(200);
   });
 
   it('adds to the cart idempotently and refuses own or unavailable books', async (t) => {

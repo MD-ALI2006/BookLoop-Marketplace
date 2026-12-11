@@ -7,6 +7,7 @@ import { createApp } from '../src/app.js';
 import { connectDB, disconnectDB } from '../src/config/db.js';
 import { deleteImages } from '../src/services/image.service.js';
 import { Book } from '../src/models/Book.js';
+import { BuyRequest } from '../src/models/BuyRequest.js';
 
 const app = createApp();
 
@@ -33,6 +34,9 @@ after(async () => {
   if (dbAvailable) {
     const books = await Book.find().lean();
     await deleteImages(books.flatMap((b) => b.images));
+    // Purchase covers outlive their listing on purpose, so they are cleaned up separately.
+    const sales = await BuyRequest.find({ 'purchase.image': { $exists: true } }).lean();
+    await deleteImages(sales.map((s) => s.purchase.image));
     await mongoose.connection.dropDatabase();
     await disconnectDB();
   }

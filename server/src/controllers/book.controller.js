@@ -7,6 +7,19 @@ import { completeSale, reopenSale } from '../services/sale.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { escapeRegex } from '../utils/escapeRegex.js';
 
+/**
+ * Purchase snapshots point at the listing's cover file, so a photo a buyer's purchase
+ * history still shows must survive the listing being edited or deleted.
+ */
+async function withoutPurchasedImages(images) {
+  if (!images.length) return images;
+  const inUse = await BuyRequest.distinct('purchase.image.publicId', {
+    status: 'completed',
+    'purchase.image.publicId': { $in: images.map((img) => img.publicId) },
+  });
+  return images.filter((img) => !inUse.includes(img.publicId));
+}
+
 const SELLER_PUBLIC_FIELDS = 'name college createdAt';
 const MAX_IMAGES = 4;
 
@@ -141,11 +154,12 @@ export async function updateBook(req, res) {
 
 /**
  * Replace a listing's photos in one step: keep the listed existing images (in that order),
- * append any newly uploaded files, and delete whatever was dropped.
+ * append any newly uploaded files, and delete whatever was dropped. An optional `order`
+ * (kept publicIds and `new:<i>` tokens) places every photo explicitly instead.
  */
 export async function replacePhotos(req, res) {
   const book = await findOwnedBook(req.valid.params.id, req.user);
-  const { keep } = req.valid.body;
+  const { keep, order } = req.valid.body;
   const files = req.files ?? [];
 
   const existing = new Map(book.images.map((img) => [img.publicId, img]));
@@ -163,9 +177,22 @@ export async function replacePhotos(req, res) {
     });
   }
 
+  // Checked before anything is uploaded, so a bad order never leaves orphaned files behind.
+  const newTokens = files.map((_, i) => `new:${i}`);
+  if (order) {
+    const expected = new Set([...keep, ...newTokens]);
+    if (order.length !== expected.size || new Set(order).size !== order.length || order.some((t) => !expected.has(t))) {
+      throw ApiError.badRequest('The photo order must list every kept and new photo exactly once');
+    }
+  }
+
   const added = await saveImages(files);
   const removed = book.images.filter((img) => !keep.includes(img.publicId));
-  book.images = [...keep.map((id) => existing.get(id).toObject()), ...added];
+  const byToken = new Map([
+    ...keep.map((id) => [id, existing.get(id).toObject()]),
+    ...added.map((img, i) => [newTokens[i], img]),
+  ]);
+  book.images = (order ?? [...keep, ...newTokens]).map((token) => byToken.get(token));
 
   try {
     await book.save();
@@ -173,7 +200,7 @@ export async function replacePhotos(req, res) {
     await deleteImages(added);
     throw err;
   }
-  await deleteImages(removed); // only after the DB points at the new set
+  await deleteImages(await withoutPurchasedImages(removed)); // only after the DB points at the new set
 
   res.json({ book });
 }
@@ -188,6 +215,6 @@ export async function deleteBook(req, res) {
     { $pull: { saved: book._id, cart: book._id } },
   );
   await book.deleteOne();
-  await deleteImages(book.images);
+  await deleteImages(await withoutPurchasedImages(book.images));
   res.status(204).end();
 }

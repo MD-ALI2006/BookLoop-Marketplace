@@ -175,6 +175,8 @@ function RequestPanel({ book, viewer, onRequested }) {
     const nextErrors = {};
     if (offer !== '' && (!/^\d+$/.test(offer) || Number(offer) > 100000)) {
       nextErrors.offerPrice = 'Enter an offer in whole rupees';
+    } else if (offer !== '' && Number(offer) > book.price) {
+      nextErrors.offerPrice = `Your offer can’t be more than the asking price of ₹${book.price}`;
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;

@@ -113,21 +113,26 @@ export const updateBookSchema = z
 /**
  * Replacing a listing's photos (multipart): `keep` is a JSON array of existing image
  * publicIds in the order they should appear; new files arrive as `images` and go after them.
+ * The optional `order` sets the final order of every photo instead: each entry is a kept
+ * publicId or `new:<i>` for the i-th uploaded file, so a new photo can become the cover.
  */
-export const replacePhotosSchema = z.object({
-  keep: z
+const jsonIdArray = (name) =>
+  z
     .string()
     .max(2000)
-    .default('[]')
     .transform((raw, ctx) => {
       try {
         return JSON.parse(raw);
       } catch {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'keep must be a JSON array' });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${name} must be a JSON array` });
         return z.NEVER;
       }
     })
-    .pipe(z.array(z.string().min(1).max(200)).max(4)),
+    .pipe(z.array(z.string().min(1).max(200)).max(4));
+
+export const replacePhotosSchema = z.object({
+  keep: z.string().max(2000).default('[]').pipe(jsonIdArray('keep')),
+  order: jsonIdArray('order').optional(),
 });
 
 export const listBooksQuery = z.object({
