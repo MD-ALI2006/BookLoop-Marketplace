@@ -1,5 +1,7 @@
 # BookLoop – Online Second-Hand Book Marketplace
 
+**Live demo:** https://bookloop-ce3i.onrender.com (free Render instance: the first visit after a quiet spell can take about a minute to wake up). Every push to `main` deploys automatically.
+
 Students struggle to find affordable textbooks while usable books sit unused at home.
 BookLoop connects buyers and sellers of pre-owned books: sellers list a book with photos,
 buyers search and send a buy request, and contact details are exchanged only once the
