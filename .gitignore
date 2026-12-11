@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Secrets – commit the .env.example files only
+.env
+.env.*
+!.env.example
+
+# User uploads (local storage fallback when Cloudinary is not configured)
+server/uploads/*
+!server/uploads/.gitkeep

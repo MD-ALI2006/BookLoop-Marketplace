@@ -1,0 +1,168 @@
+/*
+ * Design tokens. Bookcloth green for structure and actions, mustard reserved for price,
+ * cool paper background. Literata (a typeface designed for reading books) for titles;
+ * Schibsted Grotesk for interface text.
+ *
+ * Colour roles:
+ *   --green   fills (primary buttons, bands) – always paired with white text
+ *   --accent  green used as text, borders and focus – lightens in dark mode to stay legible
+ */
+:root {
+  color-scheme: light;
+
+  /* Surfaces & text */
+  --paper: #f7f8f6;
+  --surface: #ffffff;
+  --surface-2: #eef2ef;
+  --ink: #17211c;
+  --ink-2: #34413a;
+  --muted: #5d6a63;
+  --line: #dde3df;
+  --line-strong: #c2cbc5;
+
+  /* Brand */
+  --green: #1e4636;
+  --green-hover: #153126;
+  --green-tint: #e5eee9;
+  --accent: #1e4636;
+  --mustard: #e4b43c;
+  --mustard-tint: #fbf1d4;
+  --on-mustard: #17211c;
+
+  /* Feedback */
+  --danger: #a3312a;
+  --danger-text: #a3312a;
+  --danger-tint: #fbeae8;
+  --success: #2c6b48;
+  --pending-ink: #6b4f0e;
+
+  /* Component-specific */
+  --toast-bg: #17211c;
+  --toast-ink: #ffffff;
+  --skeleton-hi: #e9eeea;
+  --board-top: #cfd6d1;
+  --board-bottom: #b4beb7;
+  --photo-bg: #eef1ef;
+  --page-edge: #f4f1e8;
+  --page-line: #ddd7c6;
+  --stage-glow: rgb(30 70 54 / 0.08);
+
+  /* Bookcloth palette – used for generated covers and shelf spines */
+  --cloth-1: #1e4636;
+  --cloth-2: #6e2a2a;
+  --cloth-3: #24406b;
+  --cloth-4: #7c5f1c;
+  --cloth-5: #4a3b6b;
+  --cloth-6: #2c5b61;
+  --cloth-7: #553f2d;
+
+  /* Type */
+  --font-ui: 'Schibsted Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-book: 'Literata', Georgia, 'Times New Roman', serif;
+
+  /* Modular scale, ratio 1.25 from a 16px base */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5625rem;
+  --fs-2xl: 1.953rem;
+  --fs-3xl: 2.441rem;
+  --fs-4xl: clamp(2.25rem, 1.4rem + 3.2vw, 3.815rem);
+
+  /* Space */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+
+  /* Shape – controls are crisp, panels slightly softer; covers are square at the spine */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-cover: 2px 5px 5px 2px;
+
+  --shadow-lift: 0 1px 1px rgb(23 33 28 / 0.06), 0 8px 20px -6px rgb(23 33 28 / 0.22);
+  --shadow-deep: 0 30px 60px -20px rgb(23 33 28 / 0.45);
+  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
+
+  --page-max: 1200px;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --header-h: 64px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+/* Dark palette: a reading room at night – deep green-black paper, warm off-white ink. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #111714;
+    --surface: #18201c;
+    --surface-2: #1d2621;
+    --ink: #e6ebe7;
+    --ink-2: #c4cdc7;
+    --muted: #93a099;
+    --line: #27312c;
+    --line-strong: #3a4640;
+    --green: #24563f;
+    --green-hover: #2b6549;
+    --green-tint: #1c2c24;
+    --accent: #86c7a3;
+    --mustard-tint: #3a3220;
+    --danger: #b23a32;
+    --danger-text: #f0948c;
+    --danger-tint: #3a201e;
+    --success: #7cc79d;
+    --pending-ink: #ecc96a;
+    --toast-bg: #e6ebe7;
+    --toast-ink: #111714;
+    --skeleton-hi: #2f3a34;
+    --board-top: #39443e;
+    --board-bottom: #262f2a;
+    --photo-bg: #1d2621;
+    --page-edge: #d9d3c2;
+    --page-line: #b9b2a0;
+    --stage-glow: rgb(134 199 163 / 0.07);
+    --shadow-lift: 0 1px 1px rgb(0 0 0 / 0.3), 0 10px 24px -6px rgb(0 0 0 / 0.6);
+    --shadow-deep: 0 30px 60px -20px rgb(0 0 0 / 0.75);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #111714;
+  --surface: #18201c;
+  --surface-2: #1d2621;
+  --ink: #e6ebe7;
+  --ink-2: #c4cdc7;
+  --muted: #93a099;
+  --line: #27312c;
+  --line-strong: #3a4640;
+  --green: #24563f;
+  --green-hover: #2b6549;
+  --green-tint: #1c2c24;
+  --accent: #86c7a3;
+  --mustard-tint: #3a3220;
+  --danger: #b23a32;
+  --danger-text: #f0948c;
+  --danger-tint: #3a201e;
+  --success: #7cc79d;
+  --pending-ink: #ecc96a;
+  --toast-bg: #e6ebe7;
+  --toast-ink: #111714;
+  --skeleton-hi: #2f3a34;
+  --board-top: #39443e;
+  --board-bottom: #262f2a;
+  --photo-bg: #1d2621;
+  --page-edge: #d9d3c2;
+  --page-line: #b9b2a0;
+  --stage-glow: rgb(134 199 163 / 0.07);
+  --shadow-lift: 0 1px 1px rgb(0 0 0 / 0.3), 0 10px 24px -6px rgb(0 0 0 / 0.6);
+  --shadow-deep: 0 30px 60px -20px rgb(0 0 0 / 0.75);
+}
