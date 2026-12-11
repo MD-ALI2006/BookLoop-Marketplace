@@ -4,9 +4,10 @@ import { BOOK_STATUS, CATEGORIES, CONDITIONS, MIN_BOOK_YEAR } from '../config/co
 const imageSchema = new mongoose.Schema(
   {
     url: { type: String, required: true },
-    // Cloudinary public_id, or the local filename when using the disk fallback.
+    // Cloudinary public_id, the local filename when using the disk fallback, or for
+    // 'static' the file name of a catalogue cover shipped with the app (server/catalog).
     publicId: { type: String, required: true },
-    provider: { type: String, enum: ['cloudinary', 'local'], required: true },
+    provider: { type: String, enum: ['cloudinary', 'local', 'static'], required: true },
   },
   { _id: false },
 );

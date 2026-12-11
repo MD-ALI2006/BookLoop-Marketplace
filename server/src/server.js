@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
+import { importCatalog } from './services/catalog.service.js';
 
 async function start() {
   try {
@@ -9,6 +10,16 @@ async function start() {
     console.error(`Could not connect to MongoDB at ${env.MONGODB_URI.replace(/\/\/.*@/, '//***@')}`);
     console.error(err.message);
     process.exit(1);
+  }
+
+  // A fresh production database gets the starter catalogue; existing listings are untouched.
+  if (env.isProduction) {
+    try {
+      const added = await importCatalog();
+      if (added) console.log(`Starter catalogue: listed ${added} book(s).`);
+    } catch (err) {
+      console.error('Could not import the starter catalogue:', err.message);
+    }
   }
 
   const app = createApp();

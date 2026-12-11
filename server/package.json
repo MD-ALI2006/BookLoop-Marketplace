@@ -9,7 +9,8 @@
     "start": "node src/server.js",
     "lint": "eslint .",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "catalog": "node scripts/catalog.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

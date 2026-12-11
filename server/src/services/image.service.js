@@ -7,6 +7,9 @@ import { env } from '../config/env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const UPLOAD_DIR = path.resolve(__dirname, '../../uploads');
+// Catalogue covers committed with the code (served at /catalog). They are shared, read-only
+// files, so deleting a listing never removes them.
+export const CATALOG_DIR = path.resolve(__dirname, '../../catalog');
 
 const EXT_BY_MIME = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
@@ -42,6 +45,7 @@ export async function saveImages(files = []) {
 }
 
 export async function deleteImage(image) {
+  if (image.provider === 'static') return;
   try {
     if (image.provider === 'cloudinary') {
       await cloudinary.uploader.destroy(image.publicId);

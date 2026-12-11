@@ -12,7 +12,7 @@ import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { sanitizeBody } from './middleware/sanitize.js';
 import apiRoutes from './routes/index.js';
-import { UPLOAD_DIR } from './services/image.service.js';
+import { CATALOG_DIR, UPLOAD_DIR } from './services/image.service.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
@@ -66,6 +66,9 @@ export function createApp() {
     }),
   );
 
+  // Catalogue covers shipped with the app (see server/catalog/README.md).
+  app.use('/catalog', express.static(CATALOG_DIR, { maxAge: '30d', fallthrough: false }));
+
   // API responses depend on who is signed in, so browsers and proxies must never cache them
   // (otherwise a stale "signed out" /auth/me can be served after logging in).
   app.use('/api', (_req, res, next) => {
@@ -78,7 +81,7 @@ export function createApp() {
   // In production, Express also serves the built React app (single deployable unit).
   if (env.isProduction && fs.existsSync(CLIENT_DIST)) {
     app.use(express.static(CLIENT_DIST, { maxAge: '1y', index: false }));
-    app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
+    app.get(/^(?!\/api|\/uploads|\/catalog).*/, (_req, res) => {
       res.sendFile(path.join(CLIENT_DIST, 'index.html'));
     });
   }
